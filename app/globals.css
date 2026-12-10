@@ -44,3 +44,13 @@ a {
   background: var(--color-pink);
   color: white;
 }
+
+@keyframes network-flow {
+  to {
+    stroke-dashoffset: -64;
+  }
+}
+
+.network-route {
+  animation: network-flow 8s linear infinite;
+}
