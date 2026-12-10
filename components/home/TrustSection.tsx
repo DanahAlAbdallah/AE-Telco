@@ -75,7 +75,10 @@ function FeatureVisual({ type }: { type: string }) {
 
 export default function TrustSection() {
   return (
-    <section className="relative overflow-hidden bg-brand-light px-6 py-24 text-brand-navy lg:px-10 lg:py-32">
+    <section
+      id="about"
+      className="relative overflow-hidden bg-brand-light px-6 py-24 text-brand-navy lg:px-10 lg:py-32"
+    >
       {/* BACKGROUND DECORATION */}
       <div className="pointer-events-none absolute -right-32 top-20 h-80 w-80 rounded-full bg-brand-pink/10 blur-[100px]" />
 

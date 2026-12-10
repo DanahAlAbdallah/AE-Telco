@@ -11,7 +11,7 @@ import Footer from "@/components/layout/Footer";
 
 export default function Home() {
   return (
-    <main className="min-h-screen overflow-hidden bg-brand-navy text-white">
+    <main className="pt-24 min-h-screen overflow-hidden bg-brand-navy text-white">
       <Navbar />
       <HeroSection />
       <StatsSection />

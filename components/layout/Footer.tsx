@@ -7,7 +7,7 @@ export default function Footer() {
         {/* BRAND */}
         <a href="/" className="inline-flex shrink-0 items-center">
           <Image
-            src="/images/ae-telco-full-logo.png"
+            src="/images/ae-telco-white-logo.png"
             alt="AE Telco"
             width={400}
             height={150}
