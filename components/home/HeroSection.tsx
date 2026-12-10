@@ -1,3 +1,6 @@
+"use client";
+
+import { motion } from "framer-motion";
 import GlobeLoader from "@/components/globe/GlobeLoader";
 
 export default function HeroSection() {
@@ -6,7 +9,13 @@ export default function HeroSection() {
       {/* BACKGROUND DECORATION */}
       <div className="pointer-events-none absolute -right-40 top-10 h-[550px] w-[550px] rounded-full bg-brand-plum/30 blur-[120px]" />
 
-      <div className="relative z-10 max-w-3xl">
+      {/* HERO CONTENT */}
+      <motion.div
+        className="relative z-10 max-w-3xl"
+        initial={{ opacity: 0, y: 25 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.8, ease: "easeOut" }}
+      >
         <p className="mb-7 flex items-center gap-3 text-sm font-medium uppercase tracking-[0.25em] text-brand-pink">
           <span className="h-px w-10 bg-brand-pink" />
           Connecting the world
@@ -17,6 +26,7 @@ export default function HeroSection() {
           <br />
           <span className="text-brand-pink">Seamless</span> connections.
         </h1>
+
         <p className="mt-8 max-w-xl text-base leading-8 text-white/65 sm:text-lg">
           Powering global communication through reliable messaging, intelligent
           connectivity, and telecommunications solutions built for businesses
@@ -38,11 +48,17 @@ export default function HeroSection() {
             Talk to our team
           </a>
         </div>
-      </div>
+      </motion.div>
 
-      <div className="hidden md:block md:h-[300px] md:w-[300px] lg:h-[450px] lg:w-full">
+      {/* GLOBE */}
+      <motion.div
+        className="hidden md:block md:h-[300px] md:w-[300px] lg:h-[450px] lg:w-[450px]"
+        initial={{ opacity: 0, scale: 0.92 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ duration: 0.8, delay: 0.2, ease: "easeOut" }}
+      >
         <GlobeLoader />
-      </div>
+      </motion.div>
     </section>
   );
 }

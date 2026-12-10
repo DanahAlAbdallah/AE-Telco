@@ -1,12 +1,18 @@
 import { ArrowUp } from "lucide-react";
-
+import Image from "next/image";
 export default function Footer() {
   return (
     <footer className="bg-brand-navy px-6 py-8 text-white lg:px-10">
       <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-6 border-t border-white/10 pt-8 sm:flex-row">
         {/* BRAND */}
-        <a href="/" className="font-heading text-xl font-bold tracking-tight">
-          AE<span className="text-brand-pink">.</span>TELCO
+        <a href="/" className="inline-flex shrink-0 items-center">
+          <Image
+            src="/images/ae-telco-full-logo.png"
+            alt="AE Telco"
+            width={400}
+            height={150}
+            className="h-20 w-auto object-contain"
+          />
         </a>
 
         {/* COPYRIGHT */}

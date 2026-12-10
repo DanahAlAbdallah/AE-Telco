@@ -1,9 +1,16 @@
-
+import Image from "next/image";
 export default function Navbar() {
   return (
-    <header className="relative z-10 mx-auto flex max-w-7xl items-center justify-between px-6 py-7 lg:px-10">
-      <a href="/" className="font-heading text-2xl font-bold tracking-tight">
-        AE<span className="text-brand-pink">.</span>TELCO
+    <header className="relative z-10 mx-auto flex max-w-7xl items-center justify-between px-6 py-3 lg:px-10">
+      <a href="/" className="flex shrink-0 items-center">
+        <Image
+          src="/images/ae-telco-full-logo.png"
+          alt="AE Telco"
+          width={400}
+          height={150}
+          priority
+          className="h-24 w-auto object-contain"
+        />
       </a>
 
       <nav className="hidden items-center gap-8 text-sm text-white/75 md:flex">

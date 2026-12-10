@@ -1,11 +1,9 @@
-
 "use client";
 
-import { useRef } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Stars, useTexture } from "@react-three/drei";
 import * as THREE from "three";
-
+import { useEffect, useRef, useState } from "react";
 const GLOBE_RADIUS = 1.5;
 
 // SAMPLE NETWORK LOCATIONS ACROSS FIVE CONTINENTS
@@ -38,18 +36,14 @@ const connections = [
 ];
 
 // CONVERTS LATITUDE AND LONGITUDE INTO 3D POSITIONS
-function getGlobePosition(
-  latitude: number,
-  longitude: number,
-  radius: number
-) {
+function getGlobePosition(latitude: number, longitude: number, radius: number) {
   const lat = THREE.MathUtils.degToRad(latitude);
   const lon = THREE.MathUtils.degToRad(longitude);
 
   return new THREE.Vector3(
     -radius * Math.cos(lat) * Math.sin(lon),
     radius * Math.sin(lat),
-    radius * Math.cos(lat) * Math.cos(lon)
+    radius * Math.cos(lat) * Math.cos(lon),
   );
 }
 
@@ -64,23 +58,41 @@ function createConnection(start: THREE.Vector3, end: THREE.Vector3) {
 function Earth() {
   const earthRef = useRef<THREE.Group>(null);
   const earthTexture = useTexture("/textures/earth.jpg");
+  const [opacity, setOpacity] = useState(0);
+  useEffect(() => {
+    setVisible(true);
+  }, [earthTexture]);
+  const [visible, setVisible] = useState(false);
 
+  useEffect(() => {
+    if (earthTexture) {
+      setVisible(true);
+    }
+  }, [earthTexture]);
   // ROTATE THE EARTH AND ITS NETWORK TOGETHER
   useFrame((_, delta) => {
-    if (earthRef.current) {
-      earthRef.current.rotation.y += delta * 0.08;
-    }
+    if (!earthRef.current) return;
+
+    earthRef.current.rotation.y += delta * 0.08;
+
+    const target = 1 - Math.exp(-delta * 1.5);
+
+    earthRef.current.scale.lerp(new THREE.Vector3(1, 1, 1), target);
+
+    setOpacity((current) => THREE.MathUtils.lerp(current, 1, target));
   });
 
   return (
-    <group ref={earthRef}>
+    <group ref={earthRef} scale={0.85}>
       {/* EARTH SURFACE */}
       <mesh>
-        <sphereGeometry args={[GLOBE_RADIUS, 64, 64]} />
+        <sphereGeometry args={[GLOBE_RADIUS, 48, 48]} />
         <meshStandardMaterial
           map={earthTexture}
           roughness={1}
           metalness={0}
+          transparent
+          opacity={opacity}
         />
       </mesh>
 
@@ -89,13 +101,13 @@ function Earth() {
         const start = getGlobePosition(
           locations[startIndex].latitude,
           locations[startIndex].longitude,
-          GLOBE_RADIUS * 1.015
+          GLOBE_RADIUS * 1.015,
         );
 
         const end = getGlobePosition(
           locations[endIndex].latitude,
           locations[endIndex].longitude,
-          GLOBE_RADIUS * 1.015
+          GLOBE_RADIUS * 1.015,
         );
 
         const curve = createConnection(start, end);
@@ -113,7 +125,7 @@ function Earth() {
         const position = getGlobePosition(
           location.latitude,
           location.longitude,
-          GLOBE_RADIUS * 1.025
+          GLOBE_RADIUS * 1.025,
         );
 
         return (
@@ -131,14 +143,8 @@ function Scene() {
   return (
     <>
       <ambientLight intensity={1.5} />
-      <pointLight
-        position={[5, 5, 5]}
-        intensity={3}
-        color="#E73476"
-      />
-
-      <Stars radius={50} depth={30} count={1200} factor={3} fade />
-
+      <pointLight position={[5, 5, 5]} intensity={3} color="#E73476" />
+      <Stars radius={50} depth={30} count={500} factor={2} fade />
       <Earth />
     </>
   );
@@ -147,10 +153,13 @@ function Scene() {
 export default function Globe() {
   return (
     <div className="h-full w-full">
-      <Canvas camera={{ position: [0, 0, 5], fov: 45 }}>
+      <Canvas
+        camera={{ position: [0, 0, 5], fov: 45 }}
+        dpr={[1, 1.25]}
+        performance={{ min: 0.5 }}
+      >
         <Scene />
       </Canvas>
     </div>
   );
 }
-
