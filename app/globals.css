@@ -1,13 +1,16 @@
 @import "tailwindcss";
 
 :root {
-  --color-navy: #080D2B;
-  --color-pink: #D94A9B;
-  --color-plum: #452B75;
-  --color-light: #F3F3F8;
-  --color-white: #FFFFFF;
-  --color-text: #202344;
-  --color-muted: #77798E;
+  /* OFFICIAL AE TELCO BRAND COLORS */
+  --color-navy: #000432;
+  --color-pink: #e73476;
+  --color-plum: #7f2368;
+  --color-light: #f3f3f8;
+
+  /* NEUTRAL COLORS */
+  --color-white: #ffffff;
+  --color-text: #000432;
+  --color-muted: rgba(0, 4, 50, 0.6);
 }
 @theme inline {
   --color-brand-navy: var(--color-navy);

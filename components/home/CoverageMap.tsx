@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { ComposableMap, Geographies, Geography } from "react-simple-maps";
 
 const coverageData: Record<string, "direct" | "partner"> = {
@@ -8,7 +8,6 @@ const coverageData: Record<string, "direct" | "partner"> = {
   France: "direct",
   Germany: "direct",
   Lebanon: "direct",
-
   Egypt: "partner",
   "United Arab Emirates": "partner",
   Japan: "partner",
@@ -23,6 +22,16 @@ export default function CoverageMap() {
   const [activeFilter, setActiveFilter] = useState<
     "all" | "direct" | "partner"
   >("all");
+  const [searchQuery, setSearchQuery] = useState("");
+
+  // SEARCH THROUGH COUNTRIES WITH CONFIGURED SAMPLE COVERAGE
+  const searchResults = useMemo(() => {
+    if (!searchQuery.trim()) return [];
+
+    return Object.keys(coverageData).filter((country) =>
+      country.toLowerCase().includes(searchQuery.trim().toLowerCase()),
+    );
+  }, [searchQuery]);
 
   const selectedCoverage = coverageData[selectedCountry];
 
@@ -40,26 +49,99 @@ export default function CoverageMap() {
         ? "#7F2368"
         : "#77798E";
 
+  const selectCountry = (country: string) => {
+    setSelectedCountry(country);
+    setSearchQuery(country);
+  };
+
   return (
     <div className="w-full">
+      {/* COUNTRY SEARCH */}
+      <div className="relative z-20 mx-auto mb-6 max-w-xl">
+        <label
+          htmlFor="country-search"
+          className="mb-2 block text-sm font-medium text-white/70"
+        >
+          Search for a country
+        </label>
+
+        <div className="relative">
+          <input
+            id="country-search"
+            type="text"
+            value={searchQuery}
+            onChange={(e) => {
+              setSearchQuery(e.target.value);
+              setSelectedCountry("");
+            }}
+            placeholder="Type a country name..."
+            className="w-full rounded-xl border border-white/15 bg-white/5 px-5 py-4 pr-12 text-sm text-white outline-none transition placeholder:text-white/35 focus:border-brand-pink"
+          />
+
+          {searchQuery && (
+            <button
+              type="button"
+              onClick={() => {
+                setSearchQuery("");
+                setSelectedCountry("");
+              }}
+              aria-label="Clear country search"
+              className="absolute right-4 top-1/2 -translate-y-1/2 text-white/50 transition hover:text-brand-pink"
+            >
+              ✕
+            </button>
+          )}
+        </div>
+
+        {/* SEARCH RESULTS */}
+        {searchQuery.trim() && !selectedCountry && (
+          <div className="absolute left-0 right-0 top-full mt-2 overflow-hidden rounded-xl border border-white/10 bg-brand-navy shadow-xl">
+            {searchResults.length > 0 ? (
+              searchResults.map((country) => (
+                <button
+                  key={country}
+                  type="button"
+                  onClick={() => selectCountry(country)}
+                  className="flex w-full items-center justify-between px-5 py-3 text-left text-sm text-white/80 transition hover:bg-white/10 hover:text-brand-pink"
+                >
+                  {country}
+                  <span
+                    className={`h-2.5 w-2.5 rounded-full ${
+                      coverageData[country] === "direct"
+                        ? "bg-brand-pink"
+                        : "bg-brand-plum"
+                    }`}
+                  />
+                </button>
+              ))
+            ) : (
+              <p className="px-5 py-4 text-sm text-white/50">
+                No matching country in the current sample coverage.
+              </p>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* MAP */}
       <ComposableMap
         projection="geoEqualEarth"
         projectionConfig={{ scale: 155 }}
         width={900}
         height={450}
-        style={{
-          width: "100%",
-          height: "auto",
-        }}
+        style={{ width: "100%", height: "auto" }}
       >
         <Geographies geography={geoUrl}>
           {({ geographies }) =>
             geographies.map((geo) => {
               const countryName = geo.properties?.name ?? "Unknown country";
-
               const coverageType = coverageData[countryName];
+
               const isVisible =
                 activeFilter === "all" || coverageType === activeFilter;
+
+              const isHovered = hoveredCountry === countryName;
+              const isSelected = selectedCountry === countryName;
 
               const countryColor =
                 coverageType === "direct"
@@ -68,21 +150,21 @@ export default function CoverageMap() {
                     ? "#7F2368"
                     : "#24294F";
 
-              const isHovered = hoveredCountry === countryName;
-
               return (
                 <Geography
                   key={geo.rsmKey}
                   geography={geo}
-                  onClick={() => setSelectedCountry(countryName)}
+                  onClick={() => selectCountry(countryName)}
                   onMouseEnter={() => setHoveredCountry(countryName)}
                   onMouseLeave={() => setHoveredCountry("")}
                   style={{
-                    fill: isHovered
+                    fill: isSelected
                       ? "#FFFFFF"
-                      : isVisible
-                        ? countryColor
-                        : "#24294F",
+                      : isHovered
+                        ? "#FFFFFF"
+                        : isVisible
+                          ? countryColor
+                          : "#24294F",
                     stroke: "#596080",
                     strokeWidth: isHovered ? 1 : 0.5,
                     outline: "none",
@@ -94,41 +176,39 @@ export default function CoverageMap() {
           }
         </Geographies>
       </ComposableMap>
+
+      {/* FILTERS */}
       <div className="mt-6 flex flex-wrap justify-center gap-3">
-        <button
-          onClick={() => setActiveFilter("all")}
-          className={`rounded-full border px-5 py-2 text-sm transition ${
-            activeFilter === "all"
-              ? "border-white bg-white text-brand-navy"
-              : "border-white/20 text-white/70 hover:border-white"
-          }`}
-        >
-          All coverage
-        </button>
+        {(["all", "direct", "partner"] as const).map((filter) => {
+          const labels = {
+            all: "All coverage",
+            direct: "Direct connections",
+            partner: "Tier-1 partners",
+          };
 
-        <button
-          onClick={() => setActiveFilter("direct")}
-          className={`rounded-full border px-5 py-2 text-sm transition ${
-            activeFilter === "direct"
-              ? "border-brand-pink bg-brand-pink text-white"
-              : "border-white/20 text-white/70 hover:border-brand-pink"
-          }`}
-        >
-          Direct connections
-        </button>
+          const activeStyles = {
+            all: "border-white bg-white text-brand-navy",
+            direct: "border-brand-pink bg-brand-pink text-white",
+            partner: "border-brand-plum bg-brand-plum text-white",
+          };
 
-        <button
-          onClick={() => setActiveFilter("partner")}
-          className={`rounded-full border px-5 py-2 text-sm transition ${
-            activeFilter === "partner"
-              ? "border-brand-plum bg-brand-plum text-white"
-              : "border-white/20 text-white/70 hover:border-brand-plum"
-          }`}
-        >
-          Tier-1 partners
-        </button>
+          return (
+            <button
+              key={filter}
+              onClick={() => setActiveFilter(filter)}
+              className={`rounded-full border px-5 py-2 text-sm transition ${
+                activeFilter === filter
+                  ? activeStyles[filter]
+                  : "border-white/20 text-white/70 hover:border-white"
+              }`}
+            >
+              {labels[filter]}
+            </button>
+          );
+        })}
       </div>
 
+      {/* SELECTED COUNTRY INFORMATION */}
       <div className="mt-6 rounded-2xl border border-white/10 bg-white/[0.05] p-5">
         {selectedCountry ? (
           <div className="flex items-center justify-between gap-4">
@@ -153,7 +233,8 @@ export default function CoverageMap() {
           </div>
         ) : (
           <p className="text-center text-sm text-white/60">
-            Select a country on the map to explore its coverage information.
+            Search for a country or select one on the map to explore its
+            coverage information.
           </p>
         )}
       </div>
