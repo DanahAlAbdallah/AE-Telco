@@ -13,6 +13,8 @@ export default function ContactSection() {
     interest: "",
     message: "",
   });
+  const [isSending, setIsSending] = useState(false);
+  const [submitError, setSubmitError] = useState("");
 
   //   FORM VALIDATION FUNCTION
   function validateForm() {
@@ -55,6 +57,42 @@ export default function ContactSection() {
       ...prev,
       [field]: "",
     }));
+  }
+
+  // CONTACT FORM SUBMITION
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    if (!validateForm()) return;
+
+    setIsSending(true);
+    setSubmitError("");
+
+    try {
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(formData),
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.message || "Failed to send your message.");
+      }
+
+      setSubmitted(true);
+    } catch (error) {
+      setSubmitError(
+        error instanceof Error
+          ? error.message
+          : "Something went wrong. Please try again.",
+      );
+    } finally {
+      setIsSending(false);
+    }
   }
 
   return (
@@ -131,17 +169,7 @@ export default function ContactSection() {
               </button>
             </div>
           ) : (
-            <form
-              noValidate
-              onSubmit={(event) => {
-                event.preventDefault();
-
-                if (validateForm()) {
-                  setSubmitted(true);
-                }
-              }}
-              className="space-y-5"
-            >
+            <form noValidate onSubmit={handleSubmit} className="space-y-5">
               <div className="grid gap-5 sm:grid-cols-2">
                 <div>
                   <label className="mb-2 block text-sm font-medium">
@@ -252,16 +280,24 @@ export default function ContactSection() {
                   </p>
                 )}
               </div>
-
+              {submitError && (
+                <p className="text-center text-sm font-medium text-brand-pink">
+                  {submitError}
+                </p>
+              )}
               <button
                 type="submit"
-                className="group flex w-full items-center justify-center gap-3 rounded-xl bg-brand-pink px-6 py-4 text-sm font-semibold text-white transition hover:bg-brand-plum"
+                disabled={isSending}
+                className="group flex w-full items-center justify-center gap-3 rounded-xl bg-brand-pink px-6 py-4 text-sm font-semibold text-white transition hover:bg-brand-plum disabled:cursor-not-allowed disabled:opacity-60"
               >
-                Send message
-                <ArrowUpRight
-                  size={18}
-                  className="transition-transform group-hover:translate-x-1 group-hover:-translate-y-1"
-                />
+                {isSending ? "Sending..." : "Send message"}
+
+                {!isSending && (
+                  <ArrowUpRight
+                    size={18}
+                    className="transition-transform group-hover:translate-x-1 group-hover:-translate-y-1"
+                  />
+                )}
               </button>
 
               <p className="text-center text-xs text-brand-navy/40">
