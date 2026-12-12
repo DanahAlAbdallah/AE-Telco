@@ -280,6 +280,7 @@ export default function ContactSection() {
                   </p>
                 )}
               </div>
+              {/* test */}
               {submitError && (
                 <p className="text-center text-sm font-medium text-brand-pink">
                   {submitError}
