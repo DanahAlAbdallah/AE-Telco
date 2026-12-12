@@ -3,64 +3,26 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
+import { usePathname } from "next/navigation";
 
 const links = [
   { label: "Operators", href: "/operators" },
   { label: "Wholesale", href: "/wholesale" },
   { label: "Products", href: "/products" },
-  { label: "Coverage", href: "/#coverage", section: "coverage" },
+  { label: "Coverage", href: "/coverage" },
   { label: "Compliance", href: "/compliance" },
-  { label: "About", href: "/#about", section: "about" },
+  { label: "About", href: "/about" },
 ];
 
 export default function Navbar() {
+  const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
-  const [activeSection, setActiveSection] = useState("");
 
   useEffect(() => {
-    const updateActiveSection = () => {
-      if (window.location.pathname !== "/") {
-        setActiveSection("");
-        return;
-      }
+    setMenuOpen(false);
+  }, [pathname]);
 
-      const threshold = window.innerHeight * 0.35;
-
-      const currentSection = links
-        .filter((link) => link.section)
-        .map((link) => ({
-          id: link.section!,
-          element: document.getElementById(link.section!),
-        }))
-        .filter(
-          (item): item is { id: string; element: HTMLElement } =>
-            item.element !== null,
-        )
-        .filter(
-          (item) =>
-            item.element.getBoundingClientRect().top <= threshold,
-        )
-        .sort(
-          (a, b) =>
-            b.element.getBoundingClientRect().top -
-            a.element.getBoundingClientRect().top,
-        )[0];
-
-      setActiveSection(currentSection?.id ?? "");
-    };
-
-    updateActiveSection();
-
-    window.addEventListener("scroll", updateActiveSection, {
-      passive: true,
-    });
-    window.addEventListener("resize", updateActiveSection);
-
-    return () => {
-      window.removeEventListener("scroll", updateActiveSection);
-      window.removeEventListener("resize", updateActiveSection);
-    };
-  }, []);
+  const isLinkActive = (href: string) => pathname === href;
 
   return (
     <header className="fixed left-0 right-0 top-0 z-50 px-3 pt-3 sm:px-5 sm:pt-4 lg:px-8">
@@ -84,13 +46,13 @@ export default function Navbar() {
           {/* DESKTOP NAVIGATION */}
           <nav className="hidden items-center gap-5 lg:flex xl:gap-7">
             {links.map((link) => {
-              const isActive = link.section === activeSection;
+              const isActive = isLinkActive(link.href);
 
               return (
                 <a
                   key={link.label}
                   href={link.href}
-                  aria-current={isActive ? "location" : undefined}
+                  aria-current={isActive ? "page" : undefined}
                   className={`group relative whitespace-nowrap py-2 text-sm font-medium transition-colors duration-300 ${
                     isActive
                       ? "text-brand-pink"
@@ -156,14 +118,14 @@ export default function Navbar() {
           <div className="overflow-hidden">
             <nav className="flex flex-col gap-1 border-t border-white/10 px-4 py-3 sm:px-5">
               {links.map((link) => {
-                const isActive = link.section === activeSection;
+                const isActive = isLinkActive(link.href);
 
                 return (
                   <a
                     key={link.label}
                     href={link.href}
                     onClick={() => setMenuOpen(false)}
-                    aria-current={isActive ? "location" : undefined}
+                    aria-current={isActive ? "page" : undefined}
                     className={`rounded-xl px-4 py-3 text-sm font-medium transition-all duration-200 ${
                       isActive
                         ? "bg-white/5 text-brand-pink"
@@ -187,6 +149,5 @@ export default function Navbar() {
         </div>
       </div>
     </header>
-   
   );
 }

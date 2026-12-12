@@ -5,7 +5,7 @@ const stats = [
   { value: 150, suffix: "+", label: "Countries covered" },
   { value: 2000, suffix: "+", label: "Business clients" },
   { value: 200, suffix: "+", label: "Wholesale partners" },
-  { value: 5, suffix: "+", label: "Years in telecom" },
+  { value: 5, suffix: "", label: "Years in telecom" },
 ];
 
 export default function StatsSection() {
