@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
+import Image from "next/image";
 
 const fadeUp = {
   hidden: { opacity: 0, y: 35 },
@@ -52,7 +53,7 @@ export default function AboutPage() {
       <Navbar />
       <main className="overflow-hidden bg-brand-navy text-white">
         {/* HERO */}
-        <section className="relative flex min-h-[90vh] items-center overflow-hidden px-6 pb-24 pt-36 lg:px-10">
+        <section className="relative flex min-h-screen items-center overflow-hidden px-5 pb-16 pt-28 sm:px-6 sm:pb-20 sm:pt-32 lg:px-10 lg:py-36">
           {/* Background details */}
           <div className="pointer-events-none absolute inset-0">
             <div className="absolute -right-40 top-10 h-[500px] w-[500px] rounded-full bg-brand-plum/20 blur-[120px]" />
@@ -75,7 +76,7 @@ export default function AboutPage() {
                 About AE Telco
               </p>
 
-              <h1 className="max-w-3xl font-heading text-5xl font-semibold leading-[1.08] tracking-tight sm:text-6xl lg:text-7xl xl:text-8xl">
+              <h1 className="max-w-3xl font-heading text-4xl font-semibold leading-[1.08] tracking-tight sm:text-6xl lg:text-7xl xl:text-8xl">
                 More than
                 <span className="block text-brand-pink">connectivity.</span>
                 <span className="block">We're building</span>
@@ -97,49 +98,39 @@ export default function AboutPage() {
             </motion.div>
 
             {/* Animated network visual */}
+
+            {/* TEAM IMAGE */}
             <motion.div
-              initial={{ opacity: 0, scale: 0.85 }}
+              initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 1.1, ease: "easeOut" }}
-              className="relative mx-auto flex aspect-square w-full max-w-[520px] items-center justify-center"
+              transition={{ duration: 1, ease: "easeOut" }}
+              className="relative mx-auto w-full max-w-[600px]"
             >
-              <div className="absolute h-[85%] w-[85%] animate-[spin_35s_linear_infinite] rounded-full border border-white/10" />
-              <div className="absolute h-[65%] w-[65%] animate-[spin_25s_linear_infinite_reverse] rounded-full border border-brand-pink/30" />
-              <div className="absolute h-[45%] w-[45%] rounded-full border border-white/10" />
+              <div className="absolute -inset-4 rounded-[2rem] bg-brand-pink/15 blur-2xl" />
 
-              <div className="absolute h-64 w-64 rounded-full bg-brand-pink/20 blur-[75px]" />
-
-              <div className="relative flex h-36 w-36 items-center justify-center rounded-full border border-brand-pink/40 bg-brand-plum/30 shadow-[0_0_80px_rgba(231,52,118,0.25)] backdrop-blur-xl md:h-48 md:w-48">
-                <Network
-                  size={65}
-                  strokeWidth={1}
-                  className="text-brand-pink"
+              <div className="relative aspect-[4/3] overflow-hidden rounded-3xl border border-white/15 shadow-2xl sm:aspect-[5/4] lg:aspect-[4/5]">
+                <Image
+                  src="/images/about-team.png"
+                  alt="Illustrative team collaborating in a modern AE Telco office"
+                  fill
+                  priority
+                  sizes="(max-width: 768px) 100vw, 50vw"
+                  className="object-cover object-center transition duration-700 hover:scale-105"
                 />
+
+                <div className="absolute inset-0 bg-gradient-to-t from-brand-navy/70 via-transparent to-transparent" />
+
+                <div className="absolute bottom-5 left-5 right-5 sm:bottom-7 sm:left-7">
+                  <p className="text-xs font-semibold uppercase tracking-[0.25em] text-brand-pink">
+                    AE Telco
+                  </p>
+                  <p className="mt-2 text-lg font-semibold text-white sm:text-2xl">
+                    Connecting people. Enabling possibilities.
+                  </p>
+                </div>
               </div>
 
-              {[
-                { top: "12%", left: "48%" },
-                { top: "48%", left: "90%" },
-                { top: "83%", left: "30%" },
-                { top: "25%", left: "8%" },
-                { top: "75%", left: "78%" },
-              ].map((point, index) => (
-                <motion.span
-                  key={index}
-                  animate={{ scale: [1, 1.5, 1], opacity: [0.5, 1, 0.5] }}
-                  transition={{
-                    duration: 3,
-                    repeat: Infinity,
-                    delay: index * 0.5,
-                  }}
-                  className="absolute h-3 w-3 rounded-full bg-brand-pink shadow-[0_0_20px_#E73476]"
-                  style={{ top: point.top, left: point.left }}
-                />
-              ))}
-
-              <span className="absolute bottom-[10%] left-[8%] text-[10px] tracking-[0.3em] text-white/30">
-                CONNECTING THE WORLD
-              </span>
+              <div className="absolute -bottom-5 -right-3 h-20 w-20 rounded-2xl border border-brand-pink/40 bg-brand-plum/50 backdrop-blur-xl sm:-right-5 sm:h-24 sm:w-24" />
             </motion.div>
           </div>
         </section>
