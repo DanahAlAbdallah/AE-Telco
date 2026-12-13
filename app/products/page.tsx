@@ -1,7 +1,14 @@
+import type { Metadata } from "next";
 import { ArrowRight, Layers3 } from "lucide-react";
-
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
+
+// FOR SEO
+export const metadata: Metadata = {
+  title: "Messaging & Telecom Products",
+  description:
+    "Discover AE Telco's A2P SMS, OTP, RCS Business Messaging, WhatsApp Business API, SMS reseller platform, and AE-SIM travel eSIM solutions.",
+};
 
 const productAreas = [
   {

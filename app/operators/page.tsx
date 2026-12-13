@@ -1,8 +1,14 @@
+import type { Metadata } from "next";
 import { ArrowRight, Network, MessageCircle, Handshake } from "lucide-react";
-
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 
+// FOR SEO
+export const metadata: Metadata = {
+  title: "Telecom Operator Partnerships",
+  description:
+    "Explore AE Telco's direct connectivity and partnership opportunities for telecom operators, including firewall integration, traffic management, and revenue recovery.",
+};
 const discussionTopics = [
   {
     number: "01",

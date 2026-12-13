@@ -1,8 +1,17 @@
+import type { Metadata } from "next";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import CoverageMap from "@/components/home/CoverageMap";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
+
+// FOR SEO
+export const metadata: Metadata = {
+  title: "Global SMS Coverage",
+  description:
+    "Explore AE Telco's global messaging coverage, including direct operator connections and Tier-1 partner network reach across countries.",
+};
+
 
 const coverageTypes = [
   {

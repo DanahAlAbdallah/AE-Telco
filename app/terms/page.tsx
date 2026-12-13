@@ -1,6 +1,14 @@
+import type { Metadata } from "next";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import { FileText } from "lucide-react";
+
+// FOR SEO
+export const metadata: Metadata = {
+  title: "Terms of Use",
+  description:
+    "Review the terms and conditions governing access to and use of AE Telco's website and telecommunications services.",
+};
 
 const sections = [
   {

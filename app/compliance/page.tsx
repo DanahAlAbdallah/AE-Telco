@@ -1,13 +1,19 @@
+import type { Metadata } from "next";
 import {
   ArrowRight,
   FileCheck2,
   ShieldCheck,
   ClipboardCheck,
 } from "lucide-react";
-
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 
+// FOR SEO
+export const metadata: Metadata = {
+  title: "Messaging Compliance & Security",
+  description:
+    "Learn about AE Telco's messaging compliance approach, sender ID rules, traffic monitoring, anti-fraud controls, data protection, and abuse prevention.",
+};
 const complianceAreas = [
   {
     number: "01",

@@ -1,7 +1,14 @@
+import type { Metadata } from "next";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import { ShieldCheck } from "lucide-react";
 
+// FOR SEO
+export const metadata: Metadata = {
+  title: "Privacy Policy",
+  description:
+    "Read AE Telco's Privacy Policy to learn how personal information is collected, used, protected, and managed.",
+};
 const sections = [
   {
     title: "1. Introduction",

@@ -7,7 +7,6 @@ import {
   ArrowUpRight,
   Globe2,
   MapPin,
-  Network,
   Users,
 } from "lucide-react";
 import Navbar from "@/components/layout/Navbar";
