@@ -8,6 +8,10 @@ export const metadata: Metadata = {
   title: "Privacy Policy",
   description:
     "Read AE Telco's Privacy Policy to learn how personal information is collected, used, protected, and managed.",
+
+  alternates: {
+    canonical: "/privacy",
+  },
 };
 const sections = [
   {

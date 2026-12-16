@@ -8,6 +8,9 @@ export const metadata: Metadata = {
   title: "Telecom Operator Partnerships",
   description:
     "Explore AE Telco's direct connectivity and partnership opportunities for telecom operators, including firewall integration, traffic management, and revenue recovery.",
+  alternates: {
+    canonical: "/operators",
+  },
 };
 const discussionTopics = [
   {

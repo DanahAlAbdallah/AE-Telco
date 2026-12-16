@@ -3,12 +3,15 @@ import { ArrowRight, Globe2, Network, Handshake } from "lucide-react";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 
-
 // FOR SEO
 export const metadata: Metadata = {
   title: "Wholesale SMS & Messaging",
   description:
     "Explore AE Telco's wholesale messaging solutions, bilateral traffic exchange, SMPP connectivity, HTTP API integration, and global messaging partnerships.",
+
+  alternates: {
+    canonical: "/wholesale",
+  },
 };
 
 const partnershipAreas = [

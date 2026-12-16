@@ -8,6 +8,10 @@ export const metadata: Metadata = {
   title: "Messaging & Telecom Products",
   description:
     "Discover AE Telco's A2P SMS, OTP, RCS Business Messaging, WhatsApp Business API, SMS reseller platform, and AE-SIM travel eSIM solutions.",
+
+  alternates: {
+    canonical: "/products",
+  },
 };
 
 const productAreas = [

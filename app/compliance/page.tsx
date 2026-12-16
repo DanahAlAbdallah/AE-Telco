@@ -13,6 +13,10 @@ export const metadata: Metadata = {
   title: "Messaging Compliance & Security",
   description:
     "Learn about AE Telco's messaging compliance approach, sender ID rules, traffic monitoring, anti-fraud controls, data protection, and abuse prevention.",
+
+  alternates: {
+    canonical: "/compliance",
+  },
 };
 const complianceAreas = [
   {

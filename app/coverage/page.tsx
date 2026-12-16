@@ -10,8 +10,11 @@ export const metadata: Metadata = {
   title: "Global SMS Coverage",
   description:
     "Explore AE Telco's global messaging coverage, including direct operator connections and Tier-1 partner network reach across countries.",
-};
 
+  alternates: {
+    canonical: "/coverage",
+  },
+};
 
 const coverageTypes = [
   {

@@ -8,6 +8,10 @@ export const metadata: Metadata = {
   title: "Terms of Use",
   description:
     "Review the terms and conditions governing access to and use of AE Telco's website and telecommunications services.",
+
+  alternates: {
+    canonical: "/terms",
+  },
 };
 
 const sections = [

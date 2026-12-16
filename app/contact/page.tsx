@@ -8,6 +8,10 @@ export const metadata: Metadata = {
   title: "Contact AE Telco",
   description:
     "Get in touch with AE Telco for telecom operator partnerships, wholesale messaging, business enquiries, and global connectivity solutions.",
+
+  alternates: {
+    canonical: "/contact",
+  },
 };
 
 export default function ContactPage() {

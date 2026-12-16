@@ -15,6 +15,10 @@ export const metadata: Metadata = {
   title: "Global Messaging & SMS Solutions",
   description:
     "Discover AE Telco's global messaging solutions, including A2P SMS, OTP, RCS Business Messaging, WhatsApp Business, and global connectivity.",
+
+  alternates: {
+    canonical: "/",
+  },
 };
 
 export default function Home() {
