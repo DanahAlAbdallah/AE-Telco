@@ -4,6 +4,7 @@ import { Inter, Poppins } from "next/font/google";
 import "./globals.css";
 import CookieConsent from "@/components/cookies/CookieConsent";
 import Script from "next/script";
+import GoogleAnalytics from "@/components/analytics/GoogleAnalytics";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -101,6 +102,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         </Script>
         {children}
         <CookieConsent />
+        <GoogleAnalytics />
       </body>
     </html>
   );

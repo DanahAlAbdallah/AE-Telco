@@ -18,29 +18,6 @@ export default function CookieConsent() {
   const [analyticsEnabled, setAnalyticsEnabled] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
 
-  useEffect(() => {
-    const savedConsent = localStorage.getItem(CONSENT_KEY);
-
-    if (savedConsent) {
-      try {
-        const parsed = JSON.parse(savedConsent);
-
-        if (
-          parsed.necessary === true &&
-          typeof parsed.analytics === "boolean"
-        ) {
-          setConsent(parsed);
-          setAnalyticsEnabled(parsed.analytics);
-          window.gtag?.("consent", "update", {
-            analytics_storage: parsed.analytics ? "granted" : "denied",
-          });
-        }
-      } catch {
-        localStorage.removeItem(CONSENT_KEY);
-      }
-    }
-  }, []);
-
   function saveConsent(analytics: boolean) {
     const newConsent: CookieConsent = {
       necessary: true,

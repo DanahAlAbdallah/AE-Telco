@@ -1,7 +1,18 @@
+
 "use client";
 
 import { useState } from "react";
 import { ArrowUpRight, Mail, MapPin } from "lucide-react";
+import { Turnstile } from "@marsidev/react-turnstile";
+
+declare global {
+  interface Window {
+    gtag?: (...args: unknown[]) => void;
+  }
+}
+
+const TURNSTILE_SITE_KEY =
+  process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
 
 export default function ContactSection() {
   const [submitted, setSubmitted] = useState(false);
@@ -13,10 +24,13 @@ export default function ContactSection() {
     interest: "",
     message: "",
   });
+
   const [isSending, setIsSending] = useState(false);
   const [submitError, setSubmitError] = useState("");
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const [widgetKey, setWidgetKey] = useState(0);
 
-  //   FORM VALIDATION FUNCTION
+  // FORM VALIDATION
   function validateForm() {
     const newErrors: Record<string, string> = {};
 
@@ -46,7 +60,7 @@ export default function ContactSection() {
     return Object.keys(newErrors).length === 0;
   }
 
-  //   FORM ERRORS RESET
+  // RESET FIELD ERRORS
   function handleFieldChange(field: string, value: string) {
     setFormData((prev) => ({
       ...prev,
@@ -59,11 +73,22 @@ export default function ContactSection() {
     }));
   }
 
-  // CONTACT FORM SUBMITION
+  // RESET TURNSTILE WIDGET
+  function resetTurnstile() {
+    setTurnstileToken("");
+    setWidgetKey((prev) => prev + 1);
+  }
+
+  // SUBMIT CONTACT FORM
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
     if (!validateForm()) return;
+
+    if (!turnstileToken) {
+      setSubmitError("Please complete the security verification.");
+      return;
+    }
 
     setIsSending(true);
     setSubmitError("");
@@ -74,7 +99,10 @@ export default function ContactSection() {
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify(formData),
+        body: JSON.stringify({
+          ...formData,
+          turnstileToken,
+        }),
       });
 
       const result = await response.json();
@@ -83,13 +111,24 @@ export default function ContactSection() {
         throw new Error(result.message || "Failed to send your message.");
       }
 
+      // TRACK SUCCESSFUL CONTACT FORM SUBMISSION
+      window.gtag?.("event", "generate_lead", {
+        currency: "USD",
+        value: 1,
+        form_name: "homepage_contact_form",
+        interest: formData.interest,
+      });
+
       setSubmitted(true);
     } catch (error) {
       setSubmitError(
         error instanceof Error
           ? error.message
-          : "Something went wrong. Please try again.",
+          : "Something went wrong. Please try again."
       );
+
+      // GET A FRESH TOKEN AFTER A FAILED SUBMISSION
+      resetTurnstile();
     } finally {
       setIsSending(false);
     }
@@ -101,6 +140,7 @@ export default function ContactSection() {
       className="relative overflow-hidden bg-[#F3F3F8] px-6 py-28 text-brand-navy lg:px-10"
     >
       <div className="mx-auto grid max-w-7xl gap-16 lg:grid-cols-2 lg:gap-24">
+
         {/* LEFT SIDE */}
         <div>
           <p className="mb-5 text-sm font-semibold uppercase tracking-[0.25em] text-brand-pink">
@@ -157,12 +197,28 @@ export default function ContactSection() {
 
           {submitted ? (
             <div className="rounded-2xl bg-brand-pink/5 p-8 text-center">
-              <h4 className="font-heading text-xl font-semibold">Thank you!</h4>
+              <h4 className="font-heading text-xl font-semibold">
+                Thank you!
+              </h4>
+
               <p className="mt-2 text-sm text-brand-navy/60">
                 Your form has been submitted successfully.
               </p>
+
               <button
-                onClick={() => setSubmitted(false)}
+                onClick={() => {
+                  setSubmitted(false);
+                  setFormData({
+                    name: "",
+                    email: "",
+                    company: "",
+                    interest: "",
+                    message: "",
+                  });
+                  setErrors({});
+                  setSubmitError("");
+                  resetTurnstile();
+                }}
                 className="mt-5 text-sm font-semibold text-brand-pink hover:underline"
               >
                 Send another message
@@ -170,11 +226,13 @@ export default function ContactSection() {
             </div>
           ) : (
             <form noValidate onSubmit={handleSubmit} className="space-y-5">
+
               <div className="grid gap-5 sm:grid-cols-2">
                 <div>
                   <label className="mb-2 block text-sm font-medium">
                     Full name
                   </label>
+
                   <input
                     type="text"
                     placeholder="Your name"
@@ -196,6 +254,7 @@ export default function ContactSection() {
                   <label className="mb-2 block text-sm font-medium">
                     Business email
                   </label>
+
                   <input
                     type="email"
                     placeholder="you@company.com"
@@ -218,6 +277,7 @@ export default function ContactSection() {
                 <label className="mb-2 block text-sm font-medium">
                   Company
                 </label>
+
                 <input
                   type="text"
                   placeholder="Company name"
@@ -239,6 +299,7 @@ export default function ContactSection() {
                 <label className="mb-2 block text-sm font-medium">
                   I am interested in
                 </label>
+
                 <select
                   value={formData.interest}
                   onChange={(event) =>
@@ -264,6 +325,7 @@ export default function ContactSection() {
                 <label className="mb-2 block text-sm font-medium">
                   Message
                 </label>
+
                 <textarea
                   rows={4}
                   placeholder="Tell us how we can help..."
@@ -280,15 +342,43 @@ export default function ContactSection() {
                   </p>
                 )}
               </div>
-              {/* test */}
+
+              {/* CLOUDFLARE TURNSTILE */}
+              <div className="flex justify-center">
+                {TURNSTILE_SITE_KEY ? (
+                  <Turnstile
+                    key={widgetKey}
+                    siteKey={TURNSTILE_SITE_KEY}
+                    onSuccess={(token) => {
+                      setTurnstileToken(token);
+                      setSubmitError("");
+                    }}
+                    onExpire={() => {
+                      setTurnstileToken("");
+                    }}
+                    onError={() => {
+                      setTurnstileToken("");
+                      setSubmitError(
+                        "Security verification failed. Please try again."
+                      );
+                    }}
+                  />
+                ) : (
+                  <p className="text-sm text-brand-pink">
+                    Security verification is not configured.
+                  </p>
+                )}
+              </div>
+
               {submitError && (
                 <p className="text-center text-sm font-medium text-brand-pink">
                   {submitError}
                 </p>
               )}
+
               <button
                 type="submit"
-                disabled={isSending}
+                disabled={isSending || !turnstileToken || !TURNSTILE_SITE_KEY}
                 className="group flex w-full items-center justify-center gap-3 rounded-xl bg-brand-pink px-6 py-4 text-sm font-semibold text-white transition hover:bg-brand-plum disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {isSending ? "Sending..." : "Send message"}
